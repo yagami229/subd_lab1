@@ -1,0 +1,96 @@
+CREATE table VEHICLES (id INT AUTO_INCREMENT,
+    		       brand VARCHAR(30),
+    		       model VARCHAR(30),
+   		       modification VARCHAR(30),
+   		       date DATE,
+    		       type_id VARCHAR(30),
+    		       CONSTRAINT pk_vehicles_id PRIMARY KEY (id));
+
+CREATE table VEHICLE_TYPES (type_id VARCHAR(30),
+    			    type_name VARCHAR(30),
+    			    category INT,
+    			    CONSTRAINT pk_type_id PRIMARY KEY (type_id));
+
+CREATE table MAINTENANCE_PLAN (service_id INT,
+    			       type_id VARCHAR(30),
+    			       CONSTRAINT pk_type_and_service PRIMARY KEY (type_id,service_id));
+
+CREATE table SERVICE_TYPES (service_id INT AUTO_INCREMENT,
+    			    service_name VARCHAR(50),
+    			    hours INT,
+    			    CONSTRAINT pk_service_id PRIMARY KEY (service_id));
+
+ALTER TABLE VEHICLES
+ADD CONSTRAINT fk_type_id 
+FOREIGN KEY (type_id) 
+REFERENCES VEHICLE_TYPES (type_id);
+
+ALTER TABLE MAINTENANCE_PLAN
+ADD CONSTRAINT fk_service_id 
+FOREIGN KEY (service_id) 
+REFERENCES SERVICE_TYPES (service_id);
+
+ALTER TABLE MAINTENANCE_PLAN
+ADD CONSTRAINT fk_type_id_mp
+FOREIGN KEY (type_id) 
+REFERENCES VEHICLE_TYPES (type_id);
+
+INSERT INTO VEHICLE_TYPES (type_id, type_name, category) VALUES 
+('SEDAN_A', 'Седан', 1),
+('SUV_B', 'Внедорожник', 2),
+('TRUCK_C', 'Грузовик', 3);
+
+INSERT INTO VEHICLES (brand, model, modification, date, type_id) VALUES 
+('Lada', 'Vesta', 'Sedan', '2019-12-25', 'SEDAN_A'),
+('Kia', 'Rio', 'Hatchback', '2020-12-25', 'SEDAN_A'),
+('Toyota', 'Camry', 'Hybrid', '2018-09-22', 'SUV_B'),
+('Hyundai', 'SantaFe', '4WD', '2017-06-17', 'SUV_B'),
+('Ford', 'Transit', 'Cargo', '2019-05-13', 'TRUCK_C'),
+('GAZelle', 'NN', 'Commercial', '2020-08-14', 'TRUCK_C');
+
+INSERT INTO SERVICE_TYPES (service_name, hours) VALUES
+('Замена моторного масла', 2),
+('Замена фильтров', 3),
+('Диагностика тормозной системы', 4),
+('Ремонт подвески', 5),
+('Компьютерная диагностика двигателя', 6),
+('Обслуживание трансмиссии', 4);
+
+INSERT INTO MAINTENANCE_PLAN (service_id,type_id) VALUES
+(1, 'SEDAN_A'),
+(2, 'SUV_B'),
+(3, 'TRUCK_C');
+
+INSERT INTO VEHICLE_TYPES (type_id, type_name, category) VALUES 
+('SEDAN_B', 'Седан B', 1);
+
+UPDATE VEHICLES
+SET type_id = 'SEDAN_B'
+WHERE type_id = 'SEDAN_A';
+
+UPDATE MAINTENANCE_PLAN
+SET type_id = 'SEDAN_B'
+WHERE type_id = 'SEDAN_A';
+
+DELETE FROM VEHICLE_TYPES
+WHERE type_id = 'SEDAN_A';
+
+UPDATE SERVICE_TYPES
+SET hours = hours + 2
+WHERE service_name = 'Компьютерная диагностика двигателя' or service_name = 'Обслуживание трансмиссии';
+
+ALTER TABLE SERVICE_TYPES
+ADD payment VARCHAR(30) DEFAULT 'Оплата клиентом';
+
+UPDATE SERVICE_TYPES
+SET payment = 'Гарантия'
+WHERE service_name = 'Замена моторного масла';
+
+ALTER TABLE VEHICLES
+DROP COLUMN modification;
+
+SELECT * FROM VEHICLES;
+SELECT * FROM VEHICLE_TYPES;
+SELECT * FROM MAINTENANCE_PLAN;
+SELECT * FROM SERVICE_TYPES
+
